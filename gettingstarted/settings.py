@@ -20,17 +20,17 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Before using your Heroku app in production, make sure to review Django's deployment checklist:
+# Before using your app in production, make sure to review Django's deployment checklist:
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # Django requires a unique secret key for each Django app, that is used by several of its
 # security features. To simplify initial setup (without hardcoding the secret in the source
 # code) we set this to a random value every time the app starts. However, this will mean many
 # Django features break whenever an app restarts (for example, sessions will be logged out).
-# In your production Heroku apps you should set the `DJANGO_SECRET_KEY` config var explicitly.
-# Make sure to use a long unique value, like you would for a password. See:
+# In production on Render, the `DJANGO_SECRET_KEY` env var is set via render.yaml using a
+# generated value. See:
 # https://docs.djangoproject.com/en/6.0/ref/settings/#std-setting-SECRET_KEY
-# https://devcenter.heroku.com/articles/config-vars
+# https://render.com/docs/configure-environment-variables
 # SECURITY WARNING: Keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
@@ -41,29 +41,26 @@ SECRET_KEY = os.environ.get(
 # can be served without having to run the production `collectstatic` command. However, this
 # debug mode *must only be enabled in development* for security and performance reasons:
 # https://docs.djangoproject.com/en/6.0/ref/settings/#std-setting-DEBUG
-# Debug mode will be automatically enabled when the project is run via `heroku local` (which
-# loads the environment variables set in the `.env` file, where `ENVIRONMENT=development`).
 # SECURITY WARNING: Don't run with debug turned on in production!
 DEBUG = os.environ.get("ENVIRONMENT") == "development"
 
-# The `DYNO` env var is set on Heroku CI, but it's not a real Heroku app, so we have to
-# also explicitly exclude CI:
-# https://devcenter.heroku.com/articles/heroku-ci#immutable-environment-variables
-IS_HEROKU_APP = "DYNO" in os.environ and "CI" not in os.environ
+# The `RENDER` env var is set automatically on all Render services.
+# https://render.com/docs/environment-variables#all-runtimes
+IS_RENDER = "RENDER" in os.environ
 
-if IS_HEROKU_APP:
-    # On Heroku, it's safe to use a wildcard for `ALLOWED_HOSTS`, since the Heroku router performs
+if IS_RENDER:
+    # On Render, it's safe to use a wildcard for `ALLOWED_HOSTS`, since the Render proxy performs
     # validation of the Host header in the incoming HTTP request. On other platforms you may need to
     # list the expected hostnames explicitly in production to prevent HTTP Host header attacks. See:
     # https://docs.djangoproject.com/en/6.0/ref/settings/#std-setting-ALLOWED_HOSTS
     ALLOWED_HOSTS = ["*"]
 
     # Redirect all non-HTTPS requests to HTTPS. This requires that:
-    # 1. Your app has a TLS/SSL certificate, which all `*.herokuapp.com` domains do by default.
-    #    When using a custom domain, you must configure one. See:
-    #    https://devcenter.heroku.com/articles/automated-certificate-management
+    # 1. Your app has a TLS/SSL certificate, which all `*.onrender.com` domains do by default.
+    #    When using a custom domain, Render provisions one automatically. See:
+    #    https://render.com/docs/custom-domains#https--tls
     # 2. Your app's WSGI web server is configured to use the `X-Forwarded-Proto` headers set by
-    #    the Heroku Router (otherwise you may encounter infinite HTTP 301 redirects). See this
+    #    the Render proxy (otherwise you may encounter infinite HTTP 301 redirects). See this
     #    app's `gunicorn.conf.py` for how this is done when using gunicorn.
     #
     # For maximum security, consider enabling HTTP Strict Transport Security (HSTS) headers too:
@@ -133,11 +130,11 @@ WSGI_APPLICATION = "gettingstarted.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if IS_HEROKU_APP:
-    # In production on Heroku the database configuration is derived from the `DATABASE_URL`
-    # environment variable by the dj-database-url package. `DATABASE_URL` will be set
-    # automatically by Heroku when a database addon is attached to your Heroku app. See:
-    # https://devcenter.heroku.com/articles/provisioning-heroku-postgres#application-config-vars
+if IS_RENDER:
+    # In production on Render the database configuration is derived from the `DATABASE_URL`
+    # environment variable by the dj-database-url package. `DATABASE_URL` is set automatically
+    # via the render.yaml Blueprint when a PostgreSQL database is linked. See:
+    # https://render.com/docs/blueprint-spec#environment-variables
     # https://github.com/jazzband/dj-database-url
     DATABASES = {
         "default": dj_database_url.config(

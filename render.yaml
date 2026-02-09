@@ -1,0 +1,25 @@
+projects:
+  - name: python-getting-started
+    environments:
+      - name: production
+        databases:
+          - name: python-getting-started-db
+            databaseName: python_getting_started
+            plan: basic-256mb
+        services:
+          - type: web
+            name: python-getting-started
+            runtime: python
+            plan: starter
+            buildCommand: pip install -r requirements.txt && python manage.py collectstatic --no-input
+            startCommand: gunicorn --config gunicorn.conf.py gettingstarted.wsgi
+            preDeployCommand: python manage.py migrate --no-input
+            envVars:
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: python-getting-started-db
+                  property: connectionString
+              - key: DJANGO_SECRET_KEY
+                generateValue: true
+              - key: PYTHON_VERSION
+                value: 3.14.0
